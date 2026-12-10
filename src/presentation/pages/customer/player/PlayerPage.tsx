@@ -14,6 +14,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppIcon } from "@/presentation/components/common/AppIcon";
+import { ChapterAttachmentsModal, type ChapterAttachmentTarget } from "@/presentation/components/customer/player/ChapterAttachmentsModal";
+import { ChapterChatModal, type ChapterChatTarget } from "@/presentation/components/customer/player/ChapterChatModal";
 import { PlayerArtwork } from "@/presentation/components/customer/player/PlayerArtwork";
 import { PlayerControls } from "@/presentation/components/customer/player/PlayerControls";
 import {
@@ -21,7 +23,9 @@ import {
   type PlayerSheet,
 } from "@/presentation/components/customer/player/PlayerOptionsSheet";
 import { PlayerSeekBar } from "@/presentation/components/customer/player/PlayerSeekBar";
+import { useCustomerAuth } from "@/presentation/hooks/customer/useCustomerAuth";
 import { usePlayer } from "@/presentation/hooks/customer/usePlayer";
+import { authStore } from "@/presentation/stores/auth.store";
 import {
   bookDetailRoute,
   formatAudioClock,
@@ -33,6 +37,29 @@ const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
 export function PlayerPage() {
+  const { user } = useCustomerAuth();
+  const token = user ? authStore.getAccessToken() : null;
+  const [attachment, setAttachment] = useState<(ChapterAttachmentTarget & { token: string | null }) | null>(null);
+  const [chat, setChat] = useState<ChapterChatTarget | null>(null);
+
+  return (
+    <>
+      <PlayerContent
+        onOpenAttachments={(chapter) => setAttachment({ ...chapter, token })}
+        onAskAI={setChat}
+      />
+      {chat && <ChapterChatModal {...chat} onClose={() => setChat(null)} />}
+      {attachment?.token === token && (
+        <ChapterAttachmentsModal {...attachment} onClose={() => setAttachment(null)} />
+      )}
+    </>
+  );
+}
+
+function PlayerContent({ onOpenAttachments, onAskAI }: {
+  onOpenAttachments: (chapter: ChapterAttachmentTarget) => void;
+  onAskAI: (chapter: ChapterChatTarget) => void;
+}) {
   const router = useRouter();
   const params = useLocalSearchParams();
   const isFocused = useIsFocused();
@@ -282,6 +309,24 @@ export function PlayerPage() {
             <AppIcon name="playlist" size={28} color={C.secondary} />
             <Text style={styles.toolLabel}>Danh sách</Text>
           </Pressable>
+          <Pressable
+            onPress={() => onOpenAttachments({ bookId: book.id, chapterId: chapter.id, title: chapter.title })}
+            accessibilityRole="button"
+            accessibilityLabel="Tệp đính kèm của chương đang nghe"
+            style={styles.tool}
+          >
+            <AppIcon name="attachment" size={27} color={C.secondary} />
+            <Text style={styles.toolLabel}>Tệp đính kèm</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => onAskAI({ bookId: book.id, chapterId: chapter.id, title: chapter.title })}
+            accessibilityRole="button"
+            accessibilityLabel="Hỏi AI về chương đang nghe"
+            style={styles.tool}
+          >
+            <AppIcon name="chat" size={26} color={C.secondary} />
+            <Text style={styles.toolLabel}>Hỏi AI</Text>
+          </Pressable>
         </View>
         {(player.notice || shareNotice) && (
           <Pressable
@@ -419,7 +464,7 @@ const styles = StyleSheet.create({
     gap: 11,
   },
   rate: { color: C.accent, fontSize: 23, lineHeight: 29 },
-  toolLabel: { color: C.secondary, fontSize: 11 },
+  toolLabel: { color: C.secondary, fontSize: 11, textAlign: "center" },
   mockHint: { color: C.muted, fontSize: 9, textAlign: "center", marginTop: 19 },
   notice: {
     flexDirection: "row",

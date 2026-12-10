@@ -29,7 +29,8 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-web": "^0.21.4",
-    "react-native-worklets": "0.13.0"
+    "react-native-worklets": "0.13.0",
+    "expo-file-system": "~58.0.14"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -41,7 +42,14 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:catalog": "node --test tests/catalog.integration.test.mjs",
+    "test:search": "node --test tests/search.integration.test.mjs",
+    "test:favorites": "node --test tests/favorites.integration.test.mjs",
+    "test:auth": "node --test tests/auth.integration.test.mjs",
+    "test:player": "node --test tests/player.test.mjs",
+    "test:profile": "node --test tests/profile.integration.test.mjs",
+    "test:chat": "node --test tests/chapter-chat.test.mjs"
   },
   "private": true
 }

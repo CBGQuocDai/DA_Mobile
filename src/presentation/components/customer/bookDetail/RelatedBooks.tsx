@@ -1,22 +1,31 @@
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import { BookCard } from "@/presentation/components/customer/book/BookCard";
 import type { BookPreview } from "@/presentation/components/customer/book/book.types";
-import { CustomerTheme as C } from "@/shared/constants/customerTheme.constants";
+import { SearchFeedback } from "@/presentation/components/customer/search/SearchFeedback";
 import { DetailSection } from "./DetailSection";
 
 export function RelatedBooks({
   books,
+  loading,
+  error,
+  onRetry,
   onSelect,
 }: {
   books: BookPreview[];
+  loading: boolean;
+  error?: string;
+  onRetry: () => void;
   onSelect: (book: BookPreview) => void;
 }) {
   return (
-    <DetailSection
-      title="Sách liên quan"
-      subtitle="Thêm một cuốn sách, thêm một góc nhìn mới."
-    >
-      <ScrollView
+    <DetailSection title="Sách liên quan">
+      {loading ? (
+        <SearchFeedback loading message="Đang tải sách liên quan…" />
+      ) : error && !books.length ? (
+        <SearchFeedback message={error} action="Thử lại" onAction={onRetry} />
+      ) : !books.length ? (
+        <SearchFeedback message="Chưa có sách liên quan." />
+      ) : <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.books}
@@ -29,18 +38,10 @@ export function RelatedBooks({
             onPress={() => onSelect(book)}
           />
         ))}
-      </ScrollView>
-      <Text style={styles.footnote}>AudioBook</Text>
+      </ScrollView>}
     </DetailSection>
   );
 }
 const styles = StyleSheet.create({
   books: { gap: 17, paddingBottom: 10 },
-  footnote: {
-    color: "#B797A1",
-    textAlign: "center",
-    fontSize: 10,
-    marginTop: 27,
-    marginBottom: 10,
-  },
 });

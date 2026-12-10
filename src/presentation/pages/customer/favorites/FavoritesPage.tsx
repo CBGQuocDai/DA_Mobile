@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppIcon } from "@/presentation/components/common/AppIcon";
+import { SuccessNotice } from "@/presentation/components/common/SuccessNotice";
 import { FavoriteBookRow } from "@/presentation/components/customer/favorites/FavoriteBookRow";
 import { SearchFeedback } from "@/presentation/components/customer/search/SearchFeedback";
 import { SearchField } from "@/presentation/components/customer/search/SearchField";
@@ -148,9 +149,7 @@ function FavoritesContent({
         </View>
       </View>
       {favorites.notice && (
-        <View style={styles.notice} accessibilityLiveRegion="polite">
-          <Text style={styles.noticeText}>{favorites.notice}</Text>
-        </View>
+        <SuccessNotice message={favorites.notice} style={styles.notice} />
       )}
       <FlatList
         data={books}
@@ -296,17 +295,5 @@ const styles = StyleSheet.create({
   notice: {
     marginHorizontal: 22,
     marginBottom: 14,
-    paddingHorizontal: 13,
-    backgroundColor: C.accentLight,
-    borderRadius: 12,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  noticeText: {
-    flex: 1,
-    color: C.accentDark,
-    fontSize: 12,
-    lineHeight: 20,
-    paddingVertical: 10,
   },
 });

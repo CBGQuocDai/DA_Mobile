@@ -8,12 +8,13 @@ interface AuthFormFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
   icon: AppIconName;
   password?: boolean;
+  hint?: string;
   error?: string;
   labelAction?: ReactNode;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
-export function AuthFormField({ label, icon, password = false, error, labelAction, ref, onFocus, onBlur, editable = true, ...props }: AuthFormFieldProps) {
+export function AuthFormField({ label, icon, password = false, hint, error, labelAction, ref, onFocus, onBlur, editable = true, ...props }: AuthFormFieldProps) {
   const id = useId();
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -41,7 +42,11 @@ export function AuthFormField({ label, icon, password = false, error, labelActio
           </Pressable>
         )}
       </View>
-      {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+      {error ? (
+        <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+      ) : hint ? (
+        <Text style={styles.hint}>{hint}</Text>
+      ) : null}
     </View>
   );
 }
@@ -54,5 +59,6 @@ const styles = StyleSheet.create({
   invalidField: { borderColor: '#F87171', backgroundColor: '#FFFBFC' },
   input: { flex: 1, minWidth: 0, minHeight: 50, paddingVertical: 12, paddingHorizontal: 0, color: C.text, fontSize: 14, outlineWidth: 0 },
   eye: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  hint: { color: C.secondary, fontSize: 12, lineHeight: 17, marginTop: 6 },
   error: { color: '#DC3653', fontSize: 11, lineHeight: 17, marginTop: 6 },
 });

@@ -93,21 +93,21 @@ export function CustomerAuthScreen({
           <View style={styles.content}>
             <View style={styles.card}>
               <View style={styles.heading}>
-                <View style={styles.headingIcon}>
+                {/* <View style={styles.headingIcon}>
                   <AppIcon
                     name={isRegister ? "userPlus" : "headphones"}
                     size={26}
                     color={C.accent}
                   />
-                </View>
+                </View> */}
                 <Text accessibilityRole="header" style={styles.title}>
                   {isRegister ? "Đăng ký" : "Đăng nhập"}
                 </Text>
-                <Text style={styles.subtitle}>
+                {/* <Text style={styles.subtitle}>
                   {isRegister
                     ? "Bắt đầu hành trình lắng nghe của bạn."
                     : "Chào mừng bạn trở lại với audiobook."}
-                </Text>
+                </Text> */}
               </View>
               {children}
               <View style={styles.switchRow}>
@@ -123,12 +123,12 @@ export function CustomerAuthScreen({
                 </Link>
               </View>
             </View>
-            <View style={styles.tagline}>
+            {/* <View style={styles.tagline}>
               <AppIcon name="headphones" size={15} color="#B798A3" />
               <Text style={styles.taglineText}>
                 Những cuốn sách hay, luôn bên bạn.
               </Text>
-            </View>
+            </View> */}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -12,6 +12,7 @@ export function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(auth)" />
+          <Stack.Screen name="account" />
           <Stack.Screen name="book/[id]" options={{ title: 'Chi tiết sách' }} />
           <Stack.Screen name="player/[chapterId]" options={{ title: 'Trình phát', contentStyle: { backgroundColor: C.background } }} />
           <Stack.Screen name="payment/callback" options={{ headerShown: true, title: 'Thanh toán' }} />

@@ -201,11 +201,6 @@ export function DiscoverBooks({
           </Pressable>
         </View>
       )}
-
-      <View style={styles.footer}>
-        <AppIcon name="headphones" size={17} color="#C5A8B0" />
-        <Text style={styles.footerText}>AudioBook</Text>
-      </View>
     </View>
   );
 }

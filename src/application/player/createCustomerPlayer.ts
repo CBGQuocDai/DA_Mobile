@@ -178,15 +178,22 @@ export function createCustomerPlayer(
         saved = await queue.prepareResume();
         if (operation !== revision) return false;
       }
+      const savedResume = chapterId === "resume" ? saved?.resume : null;
+      const resumeChapter =
+        savedResume &&
+        details.chapters.find(
+          (chapter) =>
+            chapter.canPlay && chapter.id === String(savedResume.chapterId),
+        );
       const target =
         chapterId === "resume"
-          ? String(
-              saved?.resume?.chapterId ??
-                details.chapters.find(
-                  (c) => c.canPlay && c.status === "AUDIO_READY" && c.audioUrl,
-                )?.id ??
-                "",
-            )
+          ? (resumeChapter?.id ??
+            details.chapters.find(
+              (chapter) =>
+                chapter.canPlay &&
+                chapter.status === "AUDIO_READY" &&
+                chapter.audioUrl,
+            )?.id)
           : chapterId;
       const index = details.chapters.findIndex(
         (chapter) => chapter.id === target,
@@ -200,7 +207,7 @@ export function createCustomerPlayer(
       if (!chapter) throw new Error("Sách chưa có chương có thể nghe.");
       if (!chapter.canPlay)
         throw new Error(
-          "Mua sách để nghe chương này. Bạn có thể nghe thử 3 chương đầu.",
+          "Mua sách để nghe chương này. Bạn có thể nghe thử chương đầu.",
         );
       if (
         chapter.status !== "AUDIO_READY" ||
@@ -215,8 +222,8 @@ export function createCustomerPlayer(
         (item) => String(item.chapterId) === target,
       );
       const restored =
-        chapterId === "resume" && saved?.resume
-          ? saved.resume.lastPlayAt
+        resumeChapter && savedResume
+          ? savedResume.lastPlayAt
           : entry?.isComplete && entry.lastPlayAt >= chapter.duration - 1
             ? 0
             : (entry?.lastPlayAt ?? 0);
@@ -261,9 +268,9 @@ export function createCustomerPlayer(
           else
             patch({
               isPlaying: false,
-              notice: next
-                ? "Bạn đã nghe hết các chương có thể phát."
-                : "Bạn đã nghe hết cuốn sách.",
+              // notice: next
+              //   ? "Bạn đã nghe hết các chương có thể phát."
+              //   : "Bạn đã nghe hết cuốn sách.",
             });
         }
         if (!status.ended) ended = false;
@@ -367,6 +374,23 @@ export function createCustomerPlayer(
     },
     open,
     close,
+    unlockPurchasedBook: (bookId: string, token: string) => {
+      if (
+        state.book?.id !== bookId ||
+        session.getToken() !== token ||
+        activeIdentity !== session.getIdentity()
+      )
+        return;
+      if (state.chapters.some((chapter) => !chapter.canPlay)) {
+        patch({
+          chapters: state.chapters.map((chapter) => ({
+            ...chapter,
+            canPlay: true,
+          })),
+          notice: null,
+        });
+      }
+    },
     pause,
     seek,
     selectChapter,

@@ -11,6 +11,7 @@ import {
 } from "react-native";
 
 import { AppIcon } from "@/presentation/components/common/AppIcon";
+import { SuccessNotice } from "@/presentation/components/common/SuccessNotice";
 import { useAuthForm } from "@/presentation/hooks/customer/useAuthForm";
 import { CustomerTheme as C } from "@/shared/constants/customerTheme.constants";
 import { AuthFormField } from "./AuthFormField";
@@ -49,9 +50,7 @@ export function CustomerAuthForm({ mode }: { mode: AuthFormMode }) {
   if (registrationComplete)
     return (
       <View style={styles.form}>
-        <Text accessibilityLiveRegion="polite" style={styles.noticeText}>
-          {notice}
-        </Text>
+        {notice && <SuccessNotice message={notice} />}
         <Link
           href={{ pathname: "/(auth)/login", params: { returnTo } }}
           replace
@@ -111,35 +110,36 @@ export function CustomerAuthForm({ mode }: { mode: AuthFormMode }) {
           onSubmitEditing={() => passwordRef.current?.focus()}
         />
       )}
-      <AuthFormField
-        ref={passwordRef}
-        label="Mật khẩu"
-        icon="lock"
-        password
-        editable={!isBusy}
-        placeholder={isRegister ? "Tối thiểu 6 ký tự" : "Nhập mật khẩu của bạn"}
-        value={values.password}
-        onChangeText={(value) => setField("password", value)}
-        error={errors.password}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete={isRegister ? "new-password" : "current-password"}
-        textContentType={isRegister ? "newPassword" : "password"}
-        returnKeyType="go"
-        onSubmitEditing={handleSubmit}
-        labelAction={
-          !isRegister && (
-            <Pressable
-              disabled={isBusy}
-              onPress={showPasswordRecovery}
-              accessibilityRole="button"
-              hitSlop={8}
-            >
-              <Text style={styles.forgotPassword}>Quên mật khẩu?</Text>
-            </Pressable>
-          )
-        }
-      />
+      <View style={styles.passwordGroup}>
+        <AuthFormField
+          ref={passwordRef}
+          label="Mật khẩu"
+          icon="lock"
+          password
+          editable={!isBusy}
+          placeholder={isRegister ? "Tối thiểu 6 ký tự" : "Nhập mật khẩu của bạn"}
+          value={values.password}
+          onChangeText={(value) => setField("password", value)}
+          error={errors.password}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete={isRegister ? "new-password" : "current-password"}
+          textContentType={isRegister ? "newPassword" : "password"}
+          returnKeyType="go"
+          onSubmitEditing={handleSubmit}
+        />
+        {!isRegister && (
+          <Pressable
+            disabled={isBusy}
+            onPress={showPasswordRecovery}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={styles.forgotPasswordButton}
+          >
+            <Text style={styles.forgotPassword}>Quên mật khẩu?</Text>
+          </Pressable>
+        )}
+      </View>
       <Pressable
         accessibilityRole="button"
         disabled={isBusy}
@@ -175,6 +175,8 @@ export function CustomerAuthForm({ mode }: { mode: AuthFormMode }) {
 
 const styles = StyleSheet.create({
   form: { gap: 18 },
+  passwordGroup: { gap: 8 },
+  forgotPasswordButton: { alignSelf: "flex-end" },
   forgotPassword: {
     color: C.accent,
     fontSize: 11,

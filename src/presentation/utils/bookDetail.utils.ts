@@ -1,7 +1,7 @@
 import type { BookPreview } from '@/presentation/components/customer/book/book.types';
 import type { BookReviewPreview } from '@/presentation/components/customer/bookDetail/bookDetail.types';
 
-/** Keep the selected book's public identity across a web refresh; detail content stays mocked. */
+/** Keep the selected book's public identity in the route. */
 export const bookDetailRoute = (book: Pick<BookPreview, 'id' | 'title' | 'author' | 'categoryLabel' | 'price'>) => ({
   pathname: '/book/[id]' as const,
   params: { id: book.id, title: book.title, author: book.author, category: book.categoryLabel,

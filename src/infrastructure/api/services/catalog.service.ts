@@ -1,6 +1,8 @@
 import type { ApiResponse, PageResponse } from '@/shared/types/api.types';
 import type { CatalogBook, CatalogParams } from '@/shared/types/catalog.types';
+import { ApiError } from '@/shared/errors/ApiError';
 import { apiClient } from '../config/apiClient';
+import { toApiError } from '../config/apiError';
 
 export const catalogService = {
   /** Same public endpoint as FE's customerBookService.getBooks. */
@@ -15,5 +17,19 @@ export const catalogService = {
       throw new Error('Không thể tải danh sách sách');
     }
     return page;
+  },
+
+  async getRelatedBooks(bookId: string, signal: AbortSignal): Promise<CatalogBook[]> {
+    try {
+      const { data } = await apiClient.get<ApiResponse<CatalogBook[]>>(`/books/${bookId}/recommendations`, {
+        headers: { Authorization: '' }, signal,
+      });
+      if (data?.code !== 2000 || !Array.isArray(data.data)) {
+        throw new ApiError('Không thể tải sách liên quan.', undefined, data?.code);
+      }
+      return data.data;
+    } catch (error) {
+      throw toApiError(error);
+    }
   },
 };

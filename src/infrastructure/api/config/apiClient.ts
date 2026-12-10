@@ -18,8 +18,12 @@ export const apiClient = axios.create({
       ? window.location.host
       : Constants.expoConfig?.hostUri,
     platform: Platform.OS,
+    // __DEV__ chỉ có khi chạy qua Metro, không có khi test bằng Node
+    useDevProxy: typeof __DEV__ !== 'undefined' && __DEV__,
   }),
-  timeout: 10000,
+  // Backend ký URL ảnh cho từng cuốn sách nên danh sách 12 cuốn có thể mất 5–8s,
+  // lâu hơn khi nhiều màn hình gọi cùng lúc; 10s cũ làm request bị ngắt giữa chừng.
+  timeout: 30000,
   headers: { Accept: 'application/json' },
 });
 

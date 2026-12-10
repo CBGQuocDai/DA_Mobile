@@ -1,5 +1,5 @@
 import { ApiError } from '@/shared/errors/ApiError';
-import type { AuthSnapshot, LoginRequest, RegisterRequest } from '@/shared/types/auth.types';
+import type { AuthSnapshot, CustomerUser, LoginRequest, RegisterRequest } from '@/shared/types/auth.types';
 import type { AuthRepository, TokenStorage } from './customerAuth.ports';
 
 export class AuthCancelledError extends Error {
@@ -15,6 +15,7 @@ export function createCustomerAuth(repository: AuthRepository, storage: TokenSto
   let snapshot = initial;
   let token: string | null = null;
   let revision = 0;
+  let profileRevision = 0;
   let restoring: Promise<void> | null = null;
   let writes = Promise.resolve();
   const listeners = new Set<() => void>();
@@ -103,6 +104,25 @@ export function createCustomerAuth(repository: AuthRepository, storage: TokenSto
     getServerSnapshot: () => initial,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     getAccessToken: () => token,
+    getSessionVersion: () => revision,
+    applyProfile: (user: CustomerUser, sessionToken: string, sessionVersion: number) => {
+      assertCurrent(sessionVersion);
+      if (token !== sessionToken || snapshot.user?.id !== user.id) throw new AuthCancelledError();
+      profileRevision += 1;
+      publish({ ...snapshot, user, error: null });
+    },
+    refreshProfile: async (signal?: AbortSignal) => {
+      const capturedToken = token;
+      const operation = revision;
+      const profileVersion = profileRevision;
+      if (!capturedToken || !snapshot.user) return;
+      const user = await repository.getProfile(capturedToken, signal);
+      assertCurrent(operation, signal);
+      // A read started before a profile edit must not undo that edit.
+      if (profileVersion !== profileRevision || token !== capturedToken) return;
+      if (user.id !== snapshot.user?.id) throw new AuthCancelledError();
+      publish({ ...snapshot, user, error: null });
+    },
     initialize: () => snapshot.isReady ? Promise.resolve() : restore(),
     restoreSession: restore,
     login: (data: LoginRequest, signal?: AbortSignal) => authenticate(data, ++revision, signal),

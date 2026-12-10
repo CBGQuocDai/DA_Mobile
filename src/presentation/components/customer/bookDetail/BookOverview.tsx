@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -10,6 +11,7 @@ import { AppIcon } from "@/presentation/components/common/AppIcon";
 import { BookCover } from "@/presentation/components/customer/book/BookCover";
 import { formatListeningDuration } from "@/presentation/utils/bookDetail.utils";
 import { CustomerTheme as C } from "@/shared/constants/customerTheme.constants";
+import { BookPurchaseButton } from "./BookPurchaseButton";
 import type { BookDetailPreview } from "./bookDetail.types";
 
 interface Props {
@@ -20,9 +22,10 @@ interface Props {
   favoriteError: string | null;
   onToggleFavorite: () => void;
   onPreview: () => void;
+  purchase: Omit<ComponentProps<typeof BookPurchaseButton>, "price">;
   onViewReviews: () => void;
-  averageRating: number;
-  reviewCount: number;
+  averageRating?: number;
+  reviewCount?: number;
 }
 
 export function BookOverview({
@@ -33,6 +36,7 @@ export function BookOverview({
   favoriteError,
   onToggleFavorite,
   onPreview,
+  purchase,
   onViewReviews,
   averageRating,
   reviewCount,
@@ -58,21 +62,21 @@ export function BookOverview({
         <View style={styles.cover}>
           <BookCover book={book} width={151} />
         </View>
-        <View style={styles.audioBadge}>
+        {/* <View style={styles.audioBadge}>
           <AppIcon name="headphones" size={13} color={C.accent} />
           <Text style={styles.audioText}>SÁCH NÓI</Text>
-        </View>
+        </View> */}
       </View>
-      <View style={styles.previewLabel}>
+      {/* <View style={styles.previewLabel}>
         <View style={styles.previewDot} />
         <Text style={styles.previewText}>
           {book.isDemo
             ? "BẢN XEM TRƯỚC · NỘI DUNG MINH HỌA"
             : book.purchased
               ? "SÁCH TRONG THƯ VIỆN CỦA BẠN"
-              : "NGHE THỬ 3 CHƯƠNG ĐẦU"}
+              : "NGHE THỬ CHƯƠNG ĐẦU"}
         </Text>
-      </View>
+      </View> */}
       <View style={styles.titleRow}>
         <View style={styles.titleBody}>
           {/* <Text style={styles.category}>{book.tags[0]?.toUpperCase()}</Text> */}
@@ -113,19 +117,26 @@ export function BookOverview({
       <Text style={styles.author}>
         Tác giả: <Text style={styles.authorName}>{book.author}</Text>
       </Text>
-      <Text style={styles.voice}>Giọng đọc: {book.narrator}</Text>
+      {/* <Text style={styles.voice}>Giọng đọc: {book.narrator}</Text> */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Xem ${reviewCount} đánh giá, ${averageRating.toFixed(1)} trên 5 sao`}
+        accessibilityLabel={
+          averageRating === undefined || reviewCount === undefined
+            ? "Xem đánh giá"
+            : `Xem ${reviewCount} đánh giá, ${averageRating.toFixed(1)} trên 5 sao`
+        }
         onPress={onViewReviews}
         style={styles.reviewLink}
       >
         <AppIcon name="star" size={15} color={C.gold} />
-        <Text style={styles.rating}>{averageRating.toFixed(1)}</Text>
-        {/* <Text style={styles.reviewCount}>
-          ({reviewCount} đánh giá minh họa)
-        </Text> */}
-        <Text style={styles.reviewCount}>({reviewCount} đánh giá)</Text>
+        {averageRating !== undefined && (
+          <Text style={styles.rating}>{averageRating.toFixed(1)}</Text>
+        )}
+        <Text style={styles.reviewCount}>
+          {reviewCount === undefined
+            ? "Xem đánh giá"
+            : `(${reviewCount} đánh giá)`}
+        </Text>
         <AppIcon name="chevronRight" size={12} color={C.secondary} />
       </Pressable>
       <View style={styles.stats}>
@@ -141,34 +152,39 @@ export function BookOverview({
           </Text>
           <Text style={styles.statLabel}>Thời lượng</Text>
         </View>
-        <View style={styles.stat}>
-          <AppIcon name="headphones" color={C.accent} size={18} />
-          <Text style={styles.statValue}>{book.language}</Text>
-          <Text style={styles.statLabel}>Ngôn ngữ</Text>
-        </View>
+        {book.language && (
+          <View style={[styles.stat, styles.middleStat]}>
+            <AppIcon name="headphones" color={C.accent} size={18} />
+            <Text style={styles.statValue}>{book.language}</Text>
+            <Text style={styles.statLabel}>Ngôn ngữ</Text>
+          </View>
+        )}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        disabled={!canListen}
-        onPress={onPreview}
-        style={({ pressed }) => [
-          styles.listen,
-          (pressed || !canListen) && styles.pressed,
-        ]}
-      >
-        <AppIcon name="play" color="#FFFFFF" size={20} />
-        <Text style={styles.listenText}>
-          {!canListen
-            ? "Audio chưa sẵn sàng"
-            : book.purchased
-              ? "Tiếp tục nghe sách"
-              : "Nghe thử miễn phí"}
-        </Text>
-      </Pressable>
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={!canListen}
+          onPress={onPreview}
+          style={({ pressed }) => [
+            styles.listen,
+            (pressed || !canListen) && styles.pressed,
+          ]}
+        >
+          <AppIcon name="play" color="#FFFFFF" size={18} />
+          <Text style={styles.listenText}>
+            {!canListen
+              ? "Audio chưa sẵn sàng"
+              : book.purchased
+                ? "Tiếp tục nghe sách"
+                : "Nghe thử miễn phí"}
+          </Text>
+        </Pressable>
+        {!book.purchased && <BookPurchaseButton price={book.price} {...purchase} />}
+      </View>
       {/* <Text style={styles.previewHint}>
         {book.purchased
           ? "Tiến trình nghe được lưu theo tài khoản của bạn."
-          : "Khám phá 3 chương đầu trước khi chọn cuốn sách của bạn."}
+          : "Nghe thử chương đầu trước khi mua sách."}
       </Text> */}
     </View>
   );
@@ -295,7 +311,6 @@ const styles = StyleSheet.create({
   stat: { flex: 1, alignItems: "center", gap: 7, paddingHorizontal: 3 },
   middleStat: {
     borderLeftWidth: 1,
-    borderRightWidth: 1,
     borderColor: "#E6E8ED",
   },
   statValue: {
@@ -305,17 +320,30 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   statLabel: { color: C.secondary, fontSize: 9 },
+  actions: { flexDirection: "row", gap: 10 },
   listen: {
+    flex: 1,
+    minWidth: 0,
     minHeight: 51,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: C.accent,
     backgroundColor: C.accent,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 9,
+    gap: 6,
     boxShadow: "0px 5px 10px rgba(225,29,72,0.16)",
   },
-  listenText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  listenText: {
+    flexShrink: 1,
+    textAlign: "center",
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
   previewHint: {
     color: C.secondary,
     fontSize: 10,

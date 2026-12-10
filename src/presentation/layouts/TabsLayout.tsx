@@ -69,7 +69,7 @@ export function TabsLayout() {
         name="favorites"
         options={{ title: "Yêu thích", headerShown: false }}
       />
-      <Tabs.Screen name="profile" options={{ title: "Cá nhân" }} />
+      <Tabs.Screen name="profile" options={{ title: "Cá nhân", headerShown: false }} />
     </Tabs>
   );
 }

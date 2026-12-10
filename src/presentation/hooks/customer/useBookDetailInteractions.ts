@@ -1,23 +1,30 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "expo-router";
 import type {
   BookChapterPreview,
   BookDetailPreview,
 } from "@/presentation/components/customer/bookDetail/bookDetail.types";
 import { playerRoute, toPlayerBook } from "@/presentation/utils/player.utils";
+import { authStore } from "@/presentation/stores/auth.store";
+import { playerStore } from "@/presentation/stores/player.store";
 import { usePlayer } from "./usePlayer";
 import { useBookFavorite } from "./useBookFavorite";
 
-export function useBookDetailInteractions(book: BookDetailPreview) {
+export function useBookDetailInteractions(book: BookDetailPreview, onBuy: () => void) {
   const router = useRouter();
   const player = usePlayer();
   const favorite = useBookFavorite(book.id, book.isDemo);
-  const [purchaseNotice, setPurchaseNotice] = useState(false);
   const activeChapter = player.book?.id === book.id ? player.chapter : null;
+  const token = authStore.getAccessToken();
+  useEffect(() => {
+    if (book.purchased && token && player.book?.id === book.id && player.chapters.some((chapter) => !chapter.canPlay)) {
+      playerStore.unlockPurchasedBook(book.id, token);
+    }
+  }, [book.id, book.purchased, player.book?.id, player.chapters, token]);
 
   const selectChapter = (chapter: BookChapterPreview) => {
     if (!(chapter.canPlay ?? chapter.isFree)) {
-      setPurchaseNotice(true);
+      onBuy();
       return;
     }
     const selectedBook = toPlayerBook(book);
@@ -32,7 +39,6 @@ export function useBookDetailInteractions(book: BookDetailPreview) {
     favoriteError: favorite.error,
     activeChapter,
     isPlaying: Boolean(activeChapter && player.isPlaying),
-    purchaseNotice,
     hasPlayer: Boolean(player.chapter),
     toggleFavorite: favorite.toggle,
     selectChapter,
@@ -41,7 +47,5 @@ export function useBookDetailInteractions(book: BookDetailPreview) {
       void player.open(book.id, "resume", true, selectedBook);
       router.push(playerRoute(selectedBook, "resume"));
     },
-    openPurchaseNotice: () => setPurchaseNotice(true),
-    closePurchaseNotice: () => setPurchaseNotice(false),
   };
 }

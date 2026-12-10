@@ -18,7 +18,7 @@ import { AppIcon } from "@/presentation/components/common/AppIcon";
 import { BookDetailTabs } from "@/presentation/components/customer/bookDetail/BookDetailTabs";
 import { BookIntroduction } from "@/presentation/components/customer/bookDetail/BookIntroduction";
 import { BookOverview } from "@/presentation/components/customer/bookDetail/BookOverview";
-import { BookPurchaseBar } from "@/presentation/components/customer/bookDetail/BookPurchaseBar";
+import { BookPaymentModal } from "@/presentation/components/customer/bookDetail/BookPaymentModal";
 import { BookReviews } from "@/presentation/components/customer/bookDetail/BookReviews";
 import { ChapterList } from "@/presentation/components/customer/bookDetail/ChapterList";
 import { RelatedBooks } from "@/presentation/components/customer/bookDetail/RelatedBooks";
@@ -27,8 +27,9 @@ import type {
   BookDetailSection,
 } from "@/presentation/components/customer/bookDetail/bookDetail.types";
 import { useBookDetailInteractions } from "@/presentation/hooks/customer/useBookDetailInteractions";
+import { useBookPayment } from "@/presentation/hooks/customer/useBookPayment";
 import { useCustomerBookDetail } from "@/presentation/hooks/customer/useCustomerBookDetail";
-import { useBookReviewsPreview } from "@/presentation/hooks/customer/useBookReviewsPreview";
+import { useBookReviews } from "@/presentation/hooks/customer/useBookReviews";
 import { bookDetailRoute } from "@/presentation/utils/bookDetail.utils";
 import { CustomerTheme as C } from "@/shared/constants/customerTheme.constants";
 
@@ -72,17 +73,22 @@ export function BookDetailPage() {
         </View>
       </SafeAreaView>
     );
-  return <BookDetailContent key={detail.book.id} book={detail.book} />;
+  return <BookDetailContent key={`${detail.book.id}:${detail.customerId}`} book={detail.book} detail={detail} />;
 }
 
-function BookDetailContent({ book }: { book: BookDetailPreview }) {
+function BookDetailContent({ book, detail }: { book: BookDetailPreview; detail: ReturnType<typeof useCustomerBookDetail> }) {
   const router = useRouter();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const anchors = useRef<Partial<Record<BookDetailSection, number>>>({});
   const tabHeight = useRef(53);
   const [section, setSection] = useState<BookDetailSection>("introduction");
-  const playback = useBookDetailInteractions(book);
-  const reviews = useBookReviewsPreview(book.reviews);
+  const openLogin = () => router.push({
+    pathname: "/(auth)/login",
+    params: { returnTo: `/book/${book.id}` },
+  });
+  const checkout = useBookPayment(book, openLogin, detail.confirmPurchase);
+  const playback = useBookDetailInteractions(book, checkout.open);
+  const reviews = useBookReviews(book);
   const jumpTo = (target: BookDetailSection) => {
     Keyboard.dismiss();
     setSection(target);
@@ -114,7 +120,10 @@ function BookDetailContent({ book }: { book: BookDetailPreview }) {
     if (current) setSection(current[0]);
   };
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+    <SafeAreaView
+      edges={playback.hasPlayer ? ["top", "left", "right"] : ["top", "left", "right", "bottom"]}
+      style={styles.screen}
+    >
       <StatusBar style="dark" />
       <View style={styles.toolbar}>
         <Pressable
@@ -157,9 +166,14 @@ function BookDetailContent({ book }: { book: BookDetailPreview }) {
             favoriteError={playback.favoriteError}
             onToggleFavorite={playback.toggleFavorite}
             onPreview={playback.startPreview}
+            purchase={{
+              canBuy: checkout.canBuy,
+              pending: checkout.payment?.status === "PENDING",
+              onBuy: checkout.open,
+            }}
             onViewReviews={() => jumpTo("reviews")}
-            averageRating={reviews.summary.average}
-            reviewCount={reviews.summary.total}
+            averageRating={reviews.summary?.average}
+            reviewCount={reviews.summary?.total}
           />
         </View>
         <View
@@ -188,35 +202,25 @@ function BookDetailContent({ book }: { book: BookDetailPreview }) {
           style={styles.content}
           onLayout={(event) => measure("reviews", event.nativeEvent.layout.y)}
         >
-          {/* {!book.isDemo && (
-            <Text style={{ color: C.muted, fontSize: 11, marginTop: 20 }}>
-              Đánh giá minh họa · chưa kết nối API
-            </Text>
-          )} */}
-          <BookReviews state={reviews} />
+          <BookReviews
+            state={reviews}
+            onLogin={openLogin}
+          />
         </View>
         <View
           style={styles.content}
           onLayout={(event) => measure("related", event.nativeEvent.layout.y)}
         >
-          {!book.isDemo && (
-            <Text style={{ color: C.muted, fontSize: 11, marginTop: 20 }}>
-              Sách liên quan minh họa
-            </Text>
-          )}
           <RelatedBooks
             books={book.relatedBooks}
+            loading={detail.isLoadingRelated}
+            error={detail.relatedError}
+            onRetry={detail.retryRelated}
             onSelect={(related) => router.push(bookDetailRoute(related))}
           />
         </View>
       </ScrollView>
-      <BookPurchaseBar
-        price={book.price}
-        notice={playback.purchaseNotice}
-        onBuy={playback.openPurchaseNotice}
-        onDismiss={playback.closePurchaseNotice}
-        includeBottomInset={!playback.hasPlayer}
-      />
+      {checkout.isOpen && <BookPaymentModal title={book.title} checkout={checkout} />}
     </SafeAreaView>
   );
 }
@@ -229,7 +233,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: 15,
     paddingTop: 4,
     paddingBottom: 8,
@@ -241,7 +244,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  toolbarTitle: { color: C.text, fontSize: 14, fontWeight: "700" },
+  toolbarTitle: { flex: 1, color: C.text, fontSize: 14, fontWeight: "700", textAlign: "center" },
   content: {
     width: "100%",
     maxWidth: 600,

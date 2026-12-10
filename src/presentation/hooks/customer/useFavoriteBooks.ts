@@ -53,7 +53,7 @@ export function useFavoriteBooks() {
         return;
       clearNotice();
       setNotice("Đã bỏ yêu thích sách.");
-      timer.current = setTimeout(clearNotice, 500);
+      timer.current = setTimeout(clearNotice, 1000);
     },
     [snapshot.sessionId, snapshot.userId, clearNotice],
   );

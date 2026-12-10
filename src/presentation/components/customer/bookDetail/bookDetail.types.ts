@@ -8,7 +8,7 @@ export interface BookReviewPreview {
   name: string;
   rating: number;
   comment: string;
-  createdAt: string;
+  createdAt: string | null;
   verifiedPurchase: boolean;
 }
 
@@ -16,7 +16,7 @@ export interface BookDetailPreview extends BookPreview {
   isDemo?: boolean;
   purchased?: boolean;
   narrator: string;
-  language: string;
+  language?: string;
   tags: string[];
   chapters: BookChapterPreview[];
   reviews: BookReviewPreview[];

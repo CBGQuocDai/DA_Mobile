@@ -50,7 +50,7 @@ function FilterOption({
       <Text style={[styles.optionText, selected && styles.selectedText]}>
         {label}
       </Text>
-      {selected && <AppIcon name="check" size={19} color={C.accent} />}
+      {/* {selected && <AppIcon name="check" size={19} color={C.accent} />} */}
     </Pressable>
   );
 }

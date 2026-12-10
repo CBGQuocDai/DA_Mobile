@@ -9,5 +9,9 @@ export const CustomerTheme = {
   accent: '#E11D48',
   accentDark: '#BE123C',
   accentLight: '#FFF1F2',
+  success: '#059669',
+  successDark: '#065F46',
+  successLight: '#ECFDF5',
+  successBorder: '#A7F3D0',
   gold: '#D89532',
 } as const;

@@ -1,3 +1,4 @@
+import { FREE_PREVIEW_CHAPTERS } from "@/shared/constants/playback.constants";
 import type { PlaybackDetails } from "@/shared/types/listening.types";
 import type { PlayerBook, PlayerChapter } from "@/shared/types/player.types";
 
@@ -26,14 +27,17 @@ export function mapPlaybackDetails({
       ink: "#713B4C",
     },
   };
-  const mapped: PlayerChapter[] = chapters.map((chapter, index) => ({
-    id: String(chapter.id),
-    title: chapter.title,
-    duration: Math.max(0, chapter.duration ?? 0),
-    isFree: index < 3,
-    canPlay: index < 3 || purchased,
-    audioUrl: chapter.audioUrl,
-    status: chapter.status,
-  }));
+  const mapped: PlayerChapter[] = chapters.map((chapter, index) => {
+    const isFree = index < FREE_PREVIEW_CHAPTERS;
+    return {
+      id: String(chapter.id),
+      title: chapter.title,
+      duration: Math.max(0, chapter.duration ?? 0),
+      isFree,
+      canPlay: isFree || purchased,
+      audioUrl: chapter.audioUrl,
+      status: chapter.status,
+    };
+  });
   return { book, chapters: mapped };
 }
