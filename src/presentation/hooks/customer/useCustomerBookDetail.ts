@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 import { mapPlaybackDetails } from '@/application/player/playback.mapper';
 import { catalogService } from '@/infrastructure/api/services/catalog.service';
 import { playbackService } from '@/infrastructure/api/services/playback.service';
-import { createBookDetailPreview } from '@/presentation/components/customer/bookDetail/bookDetail.mock';
 import type { BookDetailPreview } from '@/presentation/components/customer/bookDetail/bookDetail.types';
 import { toBookPreview } from '@/presentation/mappers/catalog.mapper';
 import { authStore } from '@/presentation/stores/auth.store';
@@ -14,11 +13,11 @@ export function useCustomerBookDetail(id: string) {
   const auth = useCustomerAuth();
   const customerId = auth.user?.id ?? 'guest';
   const token = auth.user ? authStore.getAccessToken() : null;
-  const isDemo = !/^[1-9]\d*$/.test(id);
+  const isValidId = /^[1-9]\d*$/.test(id);
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ['book-playback', id, customerId],
-    enabled: !isDemo && auth.isReady,
+    enabled: isValidId && auth.isReady,
     queryFn: ({ signal }) => playbackService.getDetails(id, token, signal),
     staleTime: 0,
     gcTime: 0, // Signed audio URLs are fetched again when opening the player.
@@ -26,7 +25,7 @@ export function useCustomerBookDetail(id: string) {
   });
   const recommendations = useQuery({
     queryKey: ['book-recommendations', id],
-    enabled: !isDemo && query.isSuccess,
+    enabled: isValidId && query.isSuccess,
     queryFn: ({ signal }) => catalogService.getRelatedBooks(id, signal),
     select: (books) => books.map(toBookPreview),
   });
@@ -38,7 +37,7 @@ export function useCustomerBookDetail(id: string) {
     queryClient.setQueryData<PlaybackDetails>(queryKey, (details) => details && { ...details, purchased: true });
   }, [customerId, id, queryClient, token]);
 
-  let book: BookDetailPreview | null = isDemo ? createBookDetailPreview(id) : null;
+  let book: BookDetailPreview | null = null;
   if (query.data) {
     const { overview } = query.data;
     book = {
@@ -55,10 +54,10 @@ export function useCustomerBookDetail(id: string) {
     book,
     customerId,
     confirmPurchase,
-    isLoading: !isDemo && (!auth.isReady || query.isPending),
-    error: query.error?.message ?? null,
+    isLoading: isValidId && (!auth.isReady || query.isPending),
+    error: isValidId ? (query.error?.message ?? null) : 'Không tìm thấy sách.',
     retry: () => { void query.refetch(); },
-    isLoadingRelated: !isDemo && recommendations.isPending,
+    isLoadingRelated: isValidId && recommendations.isPending,
     relatedError: recommendations.error?.message,
     retryRelated: () => { void recommendations.refetch(); },
   };

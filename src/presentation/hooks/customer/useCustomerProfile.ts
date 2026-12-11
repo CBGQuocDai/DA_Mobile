@@ -45,15 +45,15 @@ export function useAccountAction(sessionId: number) {
       if (timer.current) clearTimeout(timer.current);
     };
   }, [sessionId]));
-  const run = async (work: () => Promise<void>, message?: string, onSuccess?: () => void) => {
+  const run = async (work: () => Promise<boolean | void>, message?: string, onSuccess?: () => void) => {
     if (running.current || !focused.current) return;
     running.current = true;
     const version = generation.current;
     if (timer.current) clearTimeout(timer.current);
     setBusy(true); setError(null); setNotice(null);
     try {
-      await work();
-      if (!focused.current || generation.current !== version) return;
+      const completed = await work();
+      if (completed === false || !focused.current || generation.current !== version) return;
       onSuccess?.();
       if (message) {
         setNotice(message);

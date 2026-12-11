@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { AppIcon } from "@/presentation/components/common/AppIcon";
 import { AuthFormField } from "@/presentation/components/customer/auth/AuthFormField";
 import { UserAvatar } from "@/presentation/components/customer/layout/UserAvatar";
 import {
@@ -55,45 +56,38 @@ function ProfileForm() {
     <>
       <View style={S.card}>
         <Text style={S.sectionTitle}>Ảnh đại diện</Text>
-        <View style={styles.avatar}>
-          {avatar.candidate ? (
-            <Image
-              source={{ uri: avatar.candidate.uri }}
-              style={styles.preview}
-              contentFit="cover"
-              accessibilityLabel="Xem trước ảnh đại diện mới"
-            />
-          ) : (
-            <UserAvatar user={auth.user} size={112} />
-          )}
+        <View style={styles.avatarWrap}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Đổi ảnh đại diện"
+            accessibilityState={{ disabled, busy: avatar.busy }}
+            disabled={disabled}
+            onPress={avatar.choose}
+            style={({ pressed }) => [
+              styles.avatar,
+              pressed && !disabled && { opacity: 0.85 },
+            ]}
+          >
+            {avatar.previewUri ? (
+              <Image
+                source={{ uri: avatar.previewUri }}
+                style={styles.preview}
+                contentFit="cover"
+                accessibilityLabel="Đang cập nhật ảnh đại diện mới"
+              />
+            ) : (
+              <UserAvatar user={auth.user} size={112} />
+            )}
+            <View style={styles.camera}>
+              {avatar.busy ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <AppIcon name="camera" size={16} color="#FFFFFF" />
+              )}
+            </View>
+          </Pressable>
         </View>
-        {/* <Text style={S.description}>Chọn ảnh JPG, PNG hoặc WebP, tối đa 5 MB. Kiểm tra ảnh xem trước rồi lưu thay đổi.</Text> */}
         <AccountFeedback error={avatar.error} notice={avatar.notice} />
-        <AccountButton
-          title={avatar.picking ? "Đang mở ảnh…" : "Chọn ảnh đại diện"}
-          secondary
-          onPress={avatar.choose}
-          disabled={disabled}
-          busy={avatar.picking}
-        />
-        {avatar.candidate && (
-          <>
-            <AccountButton
-              title={
-                profile.busy === "avatar" ? "Đang lưu ảnh…" : "Lưu ảnh đại diện"
-              }
-              onPress={avatar.save}
-              busy={profile.busy === "avatar"}
-              disabled={disabled}
-            />
-            <AccountButton
-              title="Hủy ảnh đã chọn"
-              secondary
-              onPress={avatar.discard}
-              disabled={disabled}
-            />
-          </>
-        )}
       </View>
       <View style={S.card}>
         <Text style={S.sectionTitle}>Thông tin tài khoản</Text>
@@ -134,7 +128,21 @@ function ProfileForm() {
   );
 }
 const styles = StyleSheet.create({
-  avatar: { alignItems: "center", paddingVertical: 5 },
+  avatarWrap: { alignItems: "center", paddingVertical: 5 },
+  avatar: { position: "relative" },
+  camera: {
+    position: "absolute",
+    right: -2,
+    bottom: 0,
+    backgroundColor: C.accent,
+    borderRadius: 17,
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 3,
+    borderColor: "#FFFFFF",
+  },
   preview: {
     width: 112,
     height: 112,

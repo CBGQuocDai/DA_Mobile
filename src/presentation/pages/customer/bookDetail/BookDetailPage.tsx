@@ -38,7 +38,7 @@ export function BookDetailPage() {
   const first = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value;
   const router = useRouter();
-  const detail = useCustomerBookDetail(first(params.id) || "demo-nha-gia-kim");
+  const detail = useCustomerBookDetail(first(params.id) ?? "");
   if (!detail.book)
     return (
       <SafeAreaView style={styles.screen}>
