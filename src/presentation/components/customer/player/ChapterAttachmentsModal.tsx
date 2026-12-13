@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chapterAttachmentService } from '@/infrastructure/api/services/chapterAttachment.service';
 import { createChapterAttachmentPdf, type ChapterAttachmentDocument } from '@/infrastructure/media/chapterAttachmentPdf';
@@ -23,6 +23,7 @@ export function ChapterAttachmentsModal({ bookId, chapterId, title, token, onClo
   token: string | null;
   onClose: () => void;
 }) {
+  const insets = useSafeAreaInsets();
   const [state, setState] = useState<PdfState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState(false);
@@ -95,8 +96,19 @@ export function ChapterAttachmentsModal({ bookId, chapterId, title, token, onClo
   const close = () => { if (!actionInProgress.current) onClose(); };
 
   return (
-    <Modal visible animationType="slide" presentationStyle="fullScreen" onShow={() => setShown(true)} onRequestClose={close}>
-      <SafeAreaView style={styles.screen} accessibilityViewIsModal>
+    <Modal visible animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onShow={() => setShown(true)} onRequestClose={close}>
+      <View
+        style={[
+          styles.screen,
+          {
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          },
+        ]}
+        accessibilityViewIsModal
+      >
         <View style={styles.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="Quay lại trình phát" disabled={busy} onPress={close} style={styles.back}>
             <AppIcon name="chevronLeft" size={23} color={C.text} />
@@ -128,7 +140,7 @@ export function ChapterAttachmentsModal({ bookId, chapterId, title, token, onClo
           <iframe src={pdf.uri} title={`Tệp đính kèm của ${title}`} style={{ flex: 1, width: '100%', border: 0 }} />
         ))}
         {feedback && <Text accessibilityRole={feedback.error ? 'alert' : undefined} accessibilityLiveRegion="polite" style={styles.feedback}>{feedback.text}</Text>}
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }

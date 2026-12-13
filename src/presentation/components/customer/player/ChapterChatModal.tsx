@@ -12,7 +12,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MAX_CHAPTER_CHAT_QUESTION_LENGTH } from '@/application/chapterChat/chapterChat.ports';
 import { AppIcon } from '@/presentation/components/common/AppIcon';
@@ -41,6 +41,7 @@ const formatDate = (value: string) => {
 
 export function ChapterChatModal({ bookId, chapterId, title, onClose }: ChapterChatTarget & { onClose: () => void }) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { state, controller, isReady, isSignedIn, isSupported } = useChapterChat(bookId, chapterId);
   const [draft, setDraft] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -63,8 +64,19 @@ export function ChapterChatModal({ bookId, chapterId, title, onClose }: ChapterC
   const isEmpty = !state.isLoading && state.messages.length === 0 && !state.pendingQuestion;
 
   return (
-    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
-      <SafeAreaView style={styles.screen} accessibilityViewIsModal>
+    <Modal visible animationType="slide" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={onClose}>
+      <View
+        style={[
+          styles.screen,
+          {
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          },
+        ]}
+        accessibilityViewIsModal
+      >
         <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={styles.header}>
             <Pressable accessibilityRole="button" accessibilityLabel="Quay lại trình phát" onPress={onClose} style={styles.iconButton}>
@@ -212,7 +224,7 @@ export function ChapterChatModal({ bookId, chapterId, title, onClose }: ChapterC
             </View>
           )}
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }
