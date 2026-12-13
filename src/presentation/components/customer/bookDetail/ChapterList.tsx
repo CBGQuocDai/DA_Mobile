@@ -13,9 +13,11 @@ import type { BookChapterPreview } from "./bookDetail.types";
 export function ChapterList({
   chapters,
   playback,
+  onRead,
 }: {
   chapters: BookChapterPreview[];
   playback: ReturnType<typeof useBookDetailInteractions>;
+  onRead?: (chapter: BookChapterPreview, index: number) => void;
 }) {
   const [onlyFree, setOnlyFree] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -55,64 +57,108 @@ export function ChapterList({
       <View style={styles.list}>
         {visible.map((chapter) => {
           const active = chapter.id === playback.activeChapter?.id;
+          const unlocked = Boolean(chapter.canPlay ?? chapter.isFree);
+          const audioNotReady =
+            chapter.status !== undefined &&
+            chapter.status !== "AUDIO_READY" &&
+            !chapter.audioUrl;
+          const handleMainPress = () => {
+            if (unlocked && audioNotReady && onRead) {
+              onRead(chapter, chapter.index);
+              return;
+            }
+            playback.selectChapter(chapter);
+          };
           return (
-            <Pressable
+            <View
               key={chapter.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Chương ${chapter.index + 1}: ${chapter.title}, ${chapter.canPlay ?? chapter.isFree ? "có thể nghe" : "mua sách để mở khóa"}`}
-              accessibilityState={{ selected: active }}
-              onPress={() => playback.selectChapter(chapter)}
-              style={({ pressed }) => [
-                styles.chapter,
-                active && styles.activeChapter,
-                pressed && styles.pressed,
-              ]}
+              style={[styles.chapter, active && styles.activeChapter]}
             >
-              <View style={[styles.number, active && styles.activeNumber]}>
-                <Text
-                  style={[styles.numberText, active && styles.selectedText]}
-                >
-                  {String(chapter.index + 1).padStart(2, "0")}
-                </Text>
-              </View>
-              <View style={styles.chapterBody}>
-                <Text
-                  numberOfLines={2}
-                  style={[styles.chapterTitle, active && styles.selectedText]}
-                >
-                  {chapter.title}
-                </Text>
-                <View style={styles.chapterMetadata}>
-                  <Text style={styles.duration}>
-                    {formatAudioClock(chapter.duration)}
-                  </Text>
-                  {chapter.isFree && <Text style={styles.free}>Miễn phí</Text>}
-                  {chapter.status !== undefined && chapter.status !== 'AUDIO_READY' && <Text style={styles.duration}>Audio chưa sẵn sàng</Text>}
-                  {active && (
-                    <Text style={styles.activeLabel}>
-                      {playback.isPlaying ? "Đang nghe" : "Đã tạm dừng"}
-                    </Text>
-                  )}
-                </View>
-              </View>
-              <View
-                style={[styles.chapterAction, active && styles.activeAction]}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Chương ${chapter.index + 1}: ${chapter.title}, ${unlocked ? (audioNotReady ? "có thể đọc" : "có thể nghe") : "mua sách để mở khóa"}`}
+                accessibilityState={{ selected: active }}
+                onPress={handleMainPress}
+                style={({ pressed }) => [
+                  styles.chapterMain,
+                  pressed && styles.pressed,
+                ]}
               >
-                <AppIcon
-                  name={
-                    !(chapter.canPlay ?? chapter.isFree)
-                      ? "lock"
+                <View style={[styles.number, active && styles.activeNumber]}>
+                  <Text
+                    style={[styles.numberText, active && styles.selectedText]}
+                  >
+                    {String(chapter.index + 1).padStart(2, "0")}
+                  </Text>
+                </View>
+                <View style={styles.chapterBody}>
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.chapterTitle, active && styles.selectedText]}
+                  >
+                    {chapter.title}
+                  </Text>
+                  <View style={styles.chapterMetadata}>
+                    <Text style={styles.duration}>
+                      {formatAudioClock(chapter.duration)}
+                    </Text>
+                    {chapter.isFree && <Text style={styles.free}>Miễn phí</Text>}
+                    {chapter.status !== undefined && chapter.status !== 'AUDIO_READY' && <Text style={styles.duration}>Audio chưa sẵn sàng</Text>}
+                    {active && (
+                      <Text style={styles.activeLabel}>
+                        {playback.isPlaying ? "Đang nghe" : "Đã tạm dừng"}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              </Pressable>
+              <View style={styles.chapterActions}>
+                {unlocked && onRead && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Đọc chương ${chapter.index + 1}: ${chapter.title}`}
+                    onPress={() => onRead(chapter, chapter.index)}
+                    style={({ pressed }) => [
+                      styles.readButton,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <AppIcon name="bookOpen" size={14} color={C.text} />
+                    <Text style={styles.readButtonText}>Đọc</Text>
+                  </Pressable>
+                )}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    !unlocked
+                      ? "Chương bị khóa, mua sách để mở khóa"
                       : active && playback.isPlaying
-                        ? "pause"
-                        : "play"
+                        ? "Tạm dừng"
+                        : "Phát chương"
                   }
-                  size={17}
-                  color={
-                    active ? "#FFFFFF" : (chapter.canPlay ?? chapter.isFree) ? C.accent : C.muted
-                  }
-                />
+                  onPress={() => playback.selectChapter(chapter)}
+                  style={({ pressed }) => [
+                    styles.chapterAction,
+                    active && styles.activeAction,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <AppIcon
+                    name={
+                      !unlocked
+                        ? "lock"
+                        : active && playback.isPlaying
+                          ? "pause"
+                          : "play"
+                    }
+                    size={17}
+                    color={
+                      active ? "#FFFFFF" : unlocked ? C.accent : C.muted
+                    }
+                  />
+                </Pressable>
               </View>
-            </Pressable>
+            </View>
           );
         })}
         {!matches.length && (
@@ -162,9 +208,32 @@ const styles = StyleSheet.create({
     padding: 12,
     flexDirection: "row",
     alignItems: "center",
-    gap: 11,
+    gap: 10,
     backgroundColor: C.background,
   },
+  chapterMain: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+  },
+  chapterActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  readButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    height: 31,
+    paddingHorizontal: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: C.background,
+  },
+  readButtonText: { color: C.text, fontSize: 11, fontWeight: "600" },
   activeChapter: { borderColor: "#F2AFBE", backgroundColor: "#FFF8FA" },
   number: {
     width: 30,

@@ -16,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppIcon } from "@/presentation/components/common/AppIcon";
 import { ChapterAttachmentsModal, type ChapterAttachmentTarget } from "@/presentation/components/customer/player/ChapterAttachmentsModal";
 import { ChapterChatModal, type ChapterChatTarget } from "@/presentation/components/customer/player/ChapterChatModal";
+import { ChapterReaderModal } from "@/presentation/components/customer/player/ChapterReaderModal";
 import { PlayerArtwork } from "@/presentation/components/customer/player/PlayerArtwork";
 import { PlayerControls } from "@/presentation/components/customer/player/PlayerControls";
 import {
@@ -32,6 +33,15 @@ import {
 } from "@/presentation/utils/bookDetail.utils";
 import { playerRoute } from "@/presentation/utils/player.utils";
 import { CustomerTheme as C } from "@/shared/constants/customerTheme.constants";
+import type { PlayerChapter } from "@/shared/types/player.types";
+
+interface PlayerReaderTarget {
+  bookId: string;
+  bookTitle: string;
+  chapters: PlayerChapter[];
+  chapterIndex: number;
+  onBuy: () => void;
+}
 
 const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
@@ -41,23 +51,43 @@ export function PlayerPage() {
   const token = user ? authStore.getAccessToken() : null;
   const [attachment, setAttachment] = useState<(ChapterAttachmentTarget & { token: string | null }) | null>(null);
   const [chat, setChat] = useState<ChapterChatTarget | null>(null);
+  const [reading, setReading] = useState<(PlayerReaderTarget & { token: string | null }) | null>(null);
 
   return (
     <>
       <PlayerContent
         onOpenAttachments={(chapter) => setAttachment({ ...chapter, token })}
+        onOpenReader={(target) => setReading({ ...target, token })}
         onAskAI={setChat}
       />
       {chat && <ChapterChatModal {...chat} onClose={() => setChat(null)} />}
       {attachment?.token === token && (
         <ChapterAttachmentsModal {...attachment} onClose={() => setAttachment(null)} />
       )}
+      {reading?.token === token && (
+        <ChapterReaderModal
+          bookId={reading.bookId}
+          bookTitle={reading.bookTitle}
+          chapters={reading.chapters}
+          chapterIndex={reading.chapterIndex}
+          onSelectChapter={(chapterIndex) =>
+            setReading((current) => current && { ...current, chapterIndex })
+          }
+          onBuy={() => {
+            const openBook = reading.onBuy;
+            setReading(null);
+            openBook();
+          }}
+          onClose={() => setReading(null)}
+        />
+      )}
     </>
   );
 }
 
-function PlayerContent({ onOpenAttachments, onAskAI }: {
+function PlayerContent({ onOpenAttachments, onOpenReader, onAskAI }: {
   onOpenAttachments: (chapter: ChapterAttachmentTarget) => void;
+  onOpenReader: (target: PlayerReaderTarget) => void;
   onAskAI: (chapter: ChapterChatTarget) => void;
 }) {
   const router = useRouter();
@@ -310,6 +340,23 @@ function PlayerContent({ onOpenAttachments, onAskAI }: {
             <Text style={styles.toolLabel}>Danh sách</Text>
           </Pressable>
           <Pressable
+            onPress={() =>
+              onOpenReader({
+                bookId: book.id,
+                bookTitle: book.title,
+                chapters: player.chapters,
+                chapterIndex: player.chapterIndex,
+                onBuy: backToBook,
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel="Đọc nội dung chương đang nghe"
+            style={styles.tool}
+          >
+            <AppIcon name="bookOpen" size={26} color={C.secondary} />
+            <Text style={styles.toolLabel}>Đọc chương</Text>
+          </Pressable>
+          <Pressable
             onPress={() => onOpenAttachments({ bookId: book.id, chapterId: chapter.id, title: chapter.title })}
             accessibilityRole="button"
             accessibilityLabel="Tệp đính kèm của chương đang nghe"
@@ -452,16 +499,17 @@ const styles = StyleSheet.create({
   time: { color: C.secondary, fontSize: 11, fontVariant: ["tabular-nums"] },
   tools: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 25,
+    marginTop: 22,
+    rowGap: 6,
   },
   tool: {
-    flex: 1,
-    minHeight: 73,
+    width: "33.33%",
+    minHeight: 68,
     alignItems: "center",
     justifyContent: "center",
-    gap: 11,
+    gap: 8,
   },
   rate: { color: C.accent, fontSize: 23, lineHeight: 29 },
   toolLabel: { color: C.secondary, fontSize: 11, textAlign: "center" },

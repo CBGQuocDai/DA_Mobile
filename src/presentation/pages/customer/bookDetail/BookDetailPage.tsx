@@ -23,9 +23,11 @@ import { BookReviews } from "@/presentation/components/customer/bookDetail/BookR
 import { ChapterList } from "@/presentation/components/customer/bookDetail/ChapterList";
 import { RelatedBooks } from "@/presentation/components/customer/bookDetail/RelatedBooks";
 import type {
+  BookChapterPreview,
   BookDetailPreview,
   BookDetailSection,
 } from "@/presentation/components/customer/bookDetail/bookDetail.types";
+import { ChapterReaderModal } from "@/presentation/components/customer/player/ChapterReaderModal";
 import { useBookDetailInteractions } from "@/presentation/hooks/customer/useBookDetailInteractions";
 import { useBookPayment } from "@/presentation/hooks/customer/useBookPayment";
 import { useCustomerBookDetail } from "@/presentation/hooks/customer/useCustomerBookDetail";
@@ -82,6 +84,7 @@ function BookDetailContent({ book, detail }: { book: BookDetailPreview; detail: 
   const anchors = useRef<Partial<Record<BookDetailSection, number>>>({});
   const tabHeight = useRef(53);
   const [section, setSection] = useState<BookDetailSection>("introduction");
+  const [readingIndex, setReadingIndex] = useState<number | null>(null);
   const openLogin = () => router.push({
     pathname: "/(auth)/login",
     params: { returnTo: `/book/${book.id}` },
@@ -89,6 +92,13 @@ function BookDetailContent({ book, detail }: { book: BookDetailPreview; detail: 
   const checkout = useBookPayment(book, openLogin, detail.confirmPurchase);
   const playback = useBookDetailInteractions(book, checkout.open);
   const reviews = useBookReviews(book);
+  const openReader = (chapter: BookChapterPreview, index: number) => {
+    if (!(chapter.canPlay ?? chapter.isFree)) {
+      checkout.open();
+      return;
+    }
+    setReadingIndex(index);
+  };
   const jumpTo = (target: BookDetailSection) => {
     Keyboard.dismiss();
     setSection(target);
@@ -196,7 +206,11 @@ function BookDetailContent({ book, detail }: { book: BookDetailPreview; detail: 
           style={styles.content}
           onLayout={(event) => measure("chapters", event.nativeEvent.layout.y)}
         >
-          <ChapterList chapters={book.chapters} playback={playback} />
+          <ChapterList
+            chapters={book.chapters}
+            playback={playback}
+            onRead={openReader}
+          />
         </View>
         <View
           style={styles.content}
@@ -220,6 +234,20 @@ function BookDetailContent({ book, detail }: { book: BookDetailPreview; detail: 
           />
         </View>
       </ScrollView>
+      {readingIndex !== null && book.chapters[readingIndex] && (
+        <ChapterReaderModal
+          bookId={book.id}
+          bookTitle={book.title}
+          chapters={book.chapters}
+          chapterIndex={readingIndex}
+          onSelectChapter={setReadingIndex}
+          onBuy={() => {
+            setReadingIndex(null);
+            checkout.open();
+          }}
+          onClose={() => setReadingIndex(null)}
+        />
+      )}
       {checkout.isOpen && <BookPaymentModal title={book.title} checkout={checkout} />}
     </SafeAreaView>
   );

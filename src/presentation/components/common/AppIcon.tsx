@@ -18,6 +18,7 @@ const symbols = {
   camera: { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
   edit: { ios: 'pencil', android: 'edit', web: 'edit' },
   books: { ios: 'books.vertical', android: 'library_books', web: 'library_books' },
+  bookOpen: { ios: 'book', android: 'menu_book', web: 'menu_book' },
   headphones: { ios: 'headphones', android: 'headphones', web: 'headphones' },
   chevronLeft: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
