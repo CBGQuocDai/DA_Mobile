@@ -9,7 +9,6 @@ export interface BookReviewPreview {
   rating: number;
   comment: string;
   createdAt: string | null;
-  verifiedPurchase: boolean;
 }
 
 export interface BookDetailPreview extends BookPreview {

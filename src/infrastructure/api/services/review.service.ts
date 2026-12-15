@@ -5,11 +5,10 @@ import { toApiError } from '../config/apiError';
 
 export interface ReviewResponse {
   id: number;
-  userName: string;
-  rating: number;
-  comment: string;
-  createdAt: string | null;
-  verifiedPurchase: boolean;
+  customerName: string;
+  rate: number;
+  content: string;
+  createAt: string | null;
 }
 
 export type ReviewSort = 'newest' | 'highest';

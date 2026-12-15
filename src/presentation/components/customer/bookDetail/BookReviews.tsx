@@ -185,12 +185,6 @@ export function BookReviews({
             </View>
           </View>
           <Text style={styles.comment}>{review.comment}</Text>
-          {/* {review.verifiedPurchase && (
-            <View style={styles.verified}>
-              <AppIcon name="check" size={11} color="#338267" />
-              <Text style={styles.verifiedText}>Đã mua sách</Text>
-            </View>
-          )} */}
         </View>
       ))}
       {(state.listLoading || state.listError) && (
@@ -548,13 +542,6 @@ const styles = StyleSheet.create({
   },
   date: { color: C.muted, fontSize: 9 },
   comment: { color: C.secondary, fontSize: 12, lineHeight: 22, marginTop: 11 },
-  verified: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginTop: 10,
-  },
-  verifiedText: { color: "#338267", fontSize: 9 },
   empty: { alignItems: "center", paddingVertical: 28, gap: 10 },
   emptyText: { color: C.secondary, fontSize: 12 },
   emptyReset: { padding: 12 },

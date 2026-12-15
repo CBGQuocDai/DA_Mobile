@@ -13,11 +13,10 @@ const REVIEW_ALREADY_EXISTS = 4021;
 function toBookReview(review: ReviewResponse): BookReviewPreview {
   return {
     id: String(review.id),
-    name: review.userName,
-    rating: review.rating,
-    comment: review.comment,
-    createdAt: review.createdAt,
-    verifiedPurchase: review.verifiedPurchase,
+    name: review.customerName,
+    rating: review.rate,
+    comment: review.content,
+    createdAt: review.createAt,
   };
 }
 
@@ -71,7 +70,7 @@ export function useBookReviews(book: BookDetailPreview) {
     if (isDemo) {
       setDemoReview({
         id: 'demo-review', name: 'Bạn', rating, comment,
-        createdAt: new Date().toISOString(), verifiedPurchase: false,
+        createdAt: new Date().toISOString(),
       });
       setDemoLimit(PAGE_SIZE);
     } else {
