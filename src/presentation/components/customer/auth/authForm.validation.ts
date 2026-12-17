@@ -1,3 +1,5 @@
+import { getPasswordError } from '@/shared/utils/profile.utils';
+
 export type AuthFormMode = 'login' | 'register';
 export interface AuthFormValues {
   email: string;
@@ -21,8 +23,10 @@ export function validateAuthForm(values: AuthFormValues, mode: AuthFormMode): Au
   }
 
   if (!values.password) errors.password = 'Vui lòng nhập mật khẩu';
-  else if (values.password.length < 6) errors.password = 'Mật khẩu phải có ít nhất 6 ký tự';
-  else if (mode === 'register' && values.password.length > 100) errors.password = 'Mật khẩu không được quá 100 ký tự';
+  else if (mode === 'register') {
+    const passwordError = getPasswordError(values.password);
+    if (passwordError) errors.password = passwordError;
+  }
 
   return errors;
 }

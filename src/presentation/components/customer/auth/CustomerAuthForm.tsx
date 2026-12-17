@@ -117,7 +117,11 @@ export function CustomerAuthForm({ mode }: { mode: AuthFormMode }) {
           icon="lock"
           password
           editable={!isBusy}
-          placeholder={isRegister ? "Tối thiểu 6 ký tự" : "Nhập mật khẩu của bạn"}
+          placeholder={
+            isRegister
+              ? "8–100 ký tự, gồm chữ hoa, thường, số"
+              : "Nhập mật khẩu của bạn"
+          }
           value={values.password}
           onChangeText={(value) => setField("password", value)}
           error={errors.password}

@@ -92,7 +92,7 @@ function PasswordForm() {
         icon="lock"
         password
         placeholder="Nhập mật khẩu mới"
-        hint="Tối thiểu 6 ký tự."
+        hint="Từ 8 đến 100 ký tự, gồm chữ hoa, chữ thường và chữ số."
         autoComplete="new-password"
         textContentType="newPassword"
         autoCapitalize="none"
