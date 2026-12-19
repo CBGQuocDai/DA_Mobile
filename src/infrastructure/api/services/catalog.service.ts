@@ -21,7 +21,7 @@ export const catalogService = {
 
   async getRelatedBooks(bookId: string, signal: AbortSignal): Promise<CatalogBook[]> {
     try {
-      const { data } = await apiClient.get<ApiResponse<CatalogBook[]>>(`/books/${bookId}/recommendations`, {
+      const { data } = await apiClient.get<ApiResponse<CatalogBook[]>>(`/books/${bookId}/related-books`, {
         headers: { Authorization: '' }, signal,
       });
       if (data?.code !== 2000 || !Array.isArray(data.data)) {
